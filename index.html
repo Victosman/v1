@@ -1,14 +1,155 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hello World</title>
-  <link href='/style.css' rel='stylesheet'>
+  <title>루틴 트래커</title>
+  <link href="/style.css" rel="stylesheet" />
 </head>
 <body>
-  <h1>Hello, world!</h1>
-  <button onclick="console.log('hello');">Press me</button>
-  <script defer type="text/javascript" src="/main.js"></script>
+<div class="app">
+
+  <!-- Header -->
+  <header class="app-header">
+    <h1 class="header-title" id="header-title">오늘</h1>
+    <span class="header-date" id="header-date"></span>
+  </header>
+
+  <!-- Tab Panes -->
+  <main class="tab-panes">
+
+    <!-- TODAY -->
+    <section class="tab-pane active" id="pane-today">
+      <div class="week-strip" id="week-strip"></div>
+      <div class="today-progress" id="today-progress"></div>
+      <ul class="today-list" id="today-list"></ul>
+      <div class="empty-state" id="empty-today" style="display:none">
+        루틴이 없어요.<br>루틴 탭에서 추가해보세요!
+      </div>
+    </section>
+
+    <!-- ROUTINES -->
+    <section class="tab-pane" id="pane-routines">
+      <div class="routine-list" id="routine-list"></div>
+      <div class="empty-state" id="empty-routines" style="display:none">
+        아직 루틴이 없어요.<br>아래 + 버튼으로 추가하세요.
+      </div>
+      <button class="fab" id="fab-add">+</button>
+    </section>
+
+    <!-- CALENDAR -->
+    <section class="tab-pane" id="pane-calendar">
+      <div class="cal-nav-row">
+        <button class="cal-nav-btn" id="cal-prev">&#8249;</button>
+        <span class="cal-month-title" id="cal-title"></span>
+        <button class="cal-nav-btn" id="cal-next">&#8250;</button>
+      </div>
+      <div class="cal-card">
+        <div class="cal-weekdays">
+          <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+      <div class="cal-legend">
+        <span class="legend-item"><span class="legend-dot ld4"></span>100%</span>
+        <span class="legend-item"><span class="legend-dot ld3"></span>67~99%</span>
+        <span class="legend-item"><span class="legend-dot ld2"></span>34~66%</span>
+        <span class="legend-item"><span class="legend-dot ld1"></span>1~33%</span>
+        <span class="legend-item"><span class="legend-dot ld0"></span>기록 없음</span>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="tab-pane" id="pane-stats">
+      <div class="stats-ring-card">
+        <span class="card-label">이번 달 달성률</span>
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 120 120">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#6c63ff"/>
+                <stop offset="100%" stop-color="#1dd1a1"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="60" cy="60" r="50"/>
+            <circle class="ring-fg" cx="60" cy="60" r="50" id="ring-fg"/>
+          </svg>
+          <div class="ring-label" id="ring-label">0%</div>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stats-mini-card">
+          <div class="stats-num" id="stats-total">0</div>
+          <div class="stats-desc">총 완료일</div>
+        </div>
+        <div class="stats-mini-card">
+          <div class="stats-num" id="stats-streak">0</div>
+          <div class="stats-desc">최장 연속</div>
+        </div>
+        <div class="stats-mini-card">
+          <div class="stats-num" id="stats-habits">0</div>
+          <div class="stats-desc">루틴 수</div>
+        </div>
+      </div>
+      <div class="stats-bar-card">
+        <span class="card-label">최근 6개월</span>
+        <div class="bar-chart" id="bar-chart"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="today">
+      <span class="nav-icon">☀️</span>
+      <span class="nav-label">오늘</span>
+    </button>
+    <button class="nav-item" data-tab="routines">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">루틴</span>
+    </button>
+    <button class="nav-item" data-tab="calendar">
+      <span class="nav-icon">📅</span>
+      <span class="nav-label">캘린더</span>
+    </button>
+    <button class="nav-item" data-tab="stats">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">통계</span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- Add Routine Modal -->
+<div class="modal-backdrop" id="modal-add">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title">새 루틴 추가</h3>
+    <input type="text" id="add-name" class="sheet-input" placeholder="루틴 이름" maxlength="40" />
+    <p class="picker-label">색상</p>
+    <div class="color-picker" id="color-picker"></div>
+    <p class="picker-label">아이콘</p>
+    <div class="icon-picker" id="icon-picker"></div>
+    <div class="sheet-footer">
+      <button class="sheet-btn cancel" id="add-cancel">취소</button>
+      <button class="sheet-btn confirm" id="add-confirm">추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- Day Detail Modal -->
+<div class="modal-backdrop" id="modal-day">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title" id="day-title"></h3>
+    <div id="day-body"></div>
+    <div class="sheet-footer">
+      <button class="sheet-btn confirm" id="day-close">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script defer src="/main.js"></script>
 </body>
 </html>
