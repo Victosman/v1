@@ -18,16 +18,36 @@ function dateToStr(d) {
 
 function pad(n) { return String(n).padStart(2,'0'); }
 
+// In-memory fallback when localStorage is unavailable
+let _memStore = null;
+
+function storageOK() {
+  try {
+    localStorage.setItem('__test__', '1');
+    localStorage.removeItem('__test__');
+    return true;
+  } catch { return false; }
+}
+
 function load() {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) return { habits: [], lastDate: null, history: {} };
-  const d = JSON.parse(raw);
-  if (!d.history) d.history = {};
-  return d;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return _memStore || { habits: [], lastDate: null, history: {} };
+    const d = JSON.parse(raw);
+    if (!d.history) d.history = {};
+    return d;
+  } catch {
+    return _memStore || { habits: [], lastDate: null, history: {} };
+  }
 }
 
 function save(data) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  _memStore = data;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // storage unavailable — data lives in _memStore for this session
+  }
 }
 
 function liveSnap(data) {
@@ -445,7 +465,19 @@ function closeAddModal() {
 }
 
 // ── INIT ──────────────────────────────────────────────
+function showStorageWarning() {
+  const banner = document.createElement('div');
+  banner.id = 'storage-warn';
+  banner.innerHTML = `
+    ⚠️ 이 환경에서는 데이터가 새로고침 시 사라져요.
+    <a href="javascript:void(0)" id="warn-close" style="margin-left:10px;font-weight:700;color:inherit;">✕</a>`;
+  document.querySelector('.app').prepend(banner);
+  document.getElementById('warn-close').addEventListener('click', () => banner.remove());
+}
+
 function init() {
+  if (!storageOK()) showStorageWarning();
+
   const now = new Date();
   calYear  = now.getFullYear();
   calMonth = now.getMonth();
